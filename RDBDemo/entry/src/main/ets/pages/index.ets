@@ -21,7 +21,7 @@ struct Index {
         })
       Row() {
         Button('按姓名查询', { type: ButtonType.Capsule, stateEffect: true })
-          .width('30%')
+          .width('22%')
           .padding(0)
           .margin(1)
           .fontSize(20)
@@ -35,7 +35,7 @@ struct Index {
             this.queryUser();
           });
         Button('查询全部', { type: ButtonType.Capsule, stateEffect: true })
-          .width('30%')
+          .width('22%')
           .padding(0)
           .margin(1)
           .fontSize(20)
@@ -44,13 +44,22 @@ struct Index {
             this.queryAllUser();
           });
         Button('删除全部', { type: ButtonType.Capsule, stateEffect: true })
-          .width('30%')
+          .width('22%')
           .padding(0)
           .margin(1)
           .fontSize(20)
           .backgroundColor('#1890FF')
           .onClick(() => {
             this.deleteAllUser();
+          });
+        Button('按Email查询', { type: ButtonType.Capsule, stateEffect: true })
+          .width('22%') // 宽度与其他按钮协调
+          .padding(0)
+          .margin(1)
+          .fontSize(16) // 字号稍微小一点，以免文字挤不进去
+          .backgroundColor('#1890FF')
+          .onClick(() => {
+            this.queryUserByEmail(); // 点击调用新方法
           });
       }
 
@@ -104,6 +113,23 @@ struct Index {
           duration: 3000,
           bottom: '40%'
         });
+      }
+      this.display();
+    })
+  }
+
+  // 按 Email 查询用户
+  queryUserByEmail() {
+    if (this.username == '') {
+      promptAction.showToast({ message: '请先输入邮箱！', duration: 3000, bottom: '40%' });
+      return;
+    }
+    this.userTableApi.queryUserByEmail(this.username).then((ret) => {
+      if (ret != null) {
+        this.userList = ret.convertToArray();
+      }
+      if (this.userList.length === 0) {
+        promptAction.showToast({ message: '该邮箱不存在！', duration: 3000, bottom: '40%' });
       }
       this.display();
     })

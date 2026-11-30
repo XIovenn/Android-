@@ -98,8 +98,7 @@ struct Register {
   //  添加用户
   addUser() {
     // 将用户信息存入数据库中
-    let user = new User(this.userName, this.userGender, this.password,
-      this.userEmail);
+    let user = new User(this.userName, this.userGender, this.userEmail, this.password);
     this.userTableApi.insertUser(user);
     // 添加之后，跳转到首页
     router.back({

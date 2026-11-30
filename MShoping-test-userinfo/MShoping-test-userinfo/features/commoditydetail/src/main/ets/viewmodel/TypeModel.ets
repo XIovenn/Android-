@@ -39,11 +39,10 @@ export class OrderCount {
   evaluation: number = 0;
   sale: number = 0;
 }
-/*
+
 export class UserInfo {
   userId:number = -1;
   userName:string='Mtest';
   userGender:string='男';
   userEmail:string='Mtest@Mtest.com';
 }
-*/

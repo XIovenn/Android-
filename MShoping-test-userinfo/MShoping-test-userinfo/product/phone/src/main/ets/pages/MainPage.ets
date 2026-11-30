@@ -52,7 +52,7 @@ struct MainPage {
   @Provide userInfo:UserInfo= {
     userId:-1,
     userName:'Mtest',
-    userGender:'',
+    userGender:'男',
     userEmail:'Mtest@Mtest.com'
   };
   private breakpointSystem = new BreakpointSystem();
@@ -96,7 +96,7 @@ struct MainPage {
       this.userInfo= {
         userId:this.params.userId,
         userName:this.params.userName,
-        userGender:'',
+        userGender:this.params.userGender,
         userEmail:this.params.userEmail
       };
     }else
@@ -104,7 +104,7 @@ struct MainPage {
       this.userInfo= {
         userId:-1,
         userName:'Mtest',
-        userGender:'',
+        userGender:'男',
         userEmail:'Mtest@Mtest.com'
       };
     }

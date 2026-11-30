@@ -114,5 +114,14 @@ class UserAPI {
     });
     return result
   }
+  // 根据Email查询用户信息
+  async queryUserByEmail(email: string): Promise<ArrayList<User>> {
+    await this.init();
+    let predicates = new relationalStore.RdbPredicates(this.tableName);
+    predicates.equalTo('email', email);
+    let ret = await this.queryFromDB(predicates);
+    return this.getListFromResultSet(ret);
+  }
+
 }
 export default new UserAPI()

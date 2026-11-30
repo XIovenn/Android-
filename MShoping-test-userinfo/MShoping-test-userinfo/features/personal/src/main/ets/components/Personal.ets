@@ -291,7 +291,7 @@ export struct Personal {
 
         Scroll() {
           Column() {
-            Text(this.userInfo.userId+':'+this.userInfo.userName+':'+this.userInfo.userEmail)
+            Text(this.userInfo.userId+':'+this.userInfo.userName+':'+this.userInfo.userGender+':'+this.userInfo.userEmail)
               .fontSize($r('app.float.vp_sixteen'))
               .fontColor(Color.White)
               .margin({ bottom: $r('app.float.vp_four') })

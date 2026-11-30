@@ -134,19 +134,19 @@ struct Index {
               Text('姓名: ' + this.userInfo.userName)
             }
 
-            // Row({ space: 5 }) {
-            //   Image($r('app.media.gender'))
-            //     .width(24)
-            //     .height(24)
-            //   Text('性别: ' + '')
-            // }
-            //
-            // Row({ space: 5 }) {
-            //   Image($r('app.media.Email'))
-            //     .width(24)
-            //     .height(24)
-            //   Text('邮箱: ' + this.userInfo.userEmail)
-            // }
+            Row({ space: 5 }) {
+              Image($r('app.media.gender'))
+                .width(24)
+                .height(24)
+              Text('性别: ' + this.userInfo.userGender)
+            }
+
+            Row({ space: 5 }) {
+              Image($r('app.media.Email'))
+                .width(24)
+                .height(24)
+              Text('邮箱: ' + this.userInfo.userEmail)
+            }
           }
           .justifyContent(FlexAlign.Start)
           .alignItems(HorizontalAlign.Start)
