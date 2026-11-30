@@ -2,6 +2,7 @@ import promptAction from '@ohos.promptAction';
 import router from '@ohos.router';
 import UserViewModel from '../viewmodel/UserViewModel';
 import { UserModel,UserInfo} from '../model/UserModel';
+import { pubReminder } from '../common/reminder';
 import Pref from '@ohos.data.preferences';
 const DB_NAME = 'myDbT'; //存储名
 let context = getContext(this);
@@ -38,7 +39,7 @@ export struct LoginView {
             promptAction.showToast({ message: this.userList[i].email + "登录成功" })
           }
         }
-
+        pubReminder(this.userinf.userEmail)
         router.pushUrl({
           url: 'pages/Index',
           params: {

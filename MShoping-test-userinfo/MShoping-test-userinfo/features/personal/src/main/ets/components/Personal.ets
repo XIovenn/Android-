@@ -1,35 +1,140 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
- * Licensed under the Apache License,Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
+* Copyright (c) 2023 Huawei Device Co., Ltd.
+* Licensed under the Apache License,Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
 import router from '@ohos.router';
-import { Logger, OrderType, StyleConstants, BreakpointConstants } from '@ohos/common';
-import { orderButton, memberButton, activityButton, liveData } from '../viewmodel/PersonalData';
+import { Logger, OrderType, StyleConstants, BreakpointConstants } from
+  '@ohos/common';
+import { orderButton, memberButton, activityButton, liveData } from
+  '../viewmodel/PersonalData';
 import { IconButton } from '../components/IconButton';
 import { LiveList } from '../components/LiveList';
 import { PersonalConstants } from '../constants/PersonalConstants';
-import { IconButtonModel, OrderCount,UserInfo } from '../viewmodel/IconButtonModel';
-
+import { IconButtonModel, OrderCount,UserInfo } from
+  '../viewmodel/IconButtonModel';
+import commonEventManager from '@ohos.commonEventManager';
+import promptAction from '@ohos.promptAction';
 @Component
 export struct Personal {
   @StorageProp('currentBreakpoint') currentBreakpoint: string = 'md';
   @Link @Watch('onOrderCountChange') orderCount: OrderCount;
   @State orderIconButton: IconButtonModel[] = orderButton;
-  @Consume userInfo:UserInfo;
+  @Consume userInfo: UserInfo;
+  @State timerId: number = -1;
+  @State result: string = 'nothing'
+  @State isCheck: boolean = false
+  private subscriber: commonEventManager.CommonEventSubscriber |
+  null = null;
+
+  createSubscriber() {
+    let subscribeInfo: commonEventManager.CommonEventSubscribeInfo
+      = {
+      events: ["DGUT"]
+    }
+    try {
+
+      commonEventManager.createSubscriber(subscribeInfo, (err, commonEventSubscriber) =>
+      {
+        if (!err) {
+          console.info("createSubscriber")
+          this.subscriber = commonEventSubscriber;
+          this.result = "创建订阅者成功"
+          this.subscribe()
+        } else {
+          console.error("createSubscriber failed: " + JSON.stringify(err))
+        }
+      }
+      )
+    } catch (err) {
+      console.error('createSubscriber failed,catch error ' +
+        JSON.stringify(err))
+    }
+  }
+
+  subscribe() {
+    if (this.subscriber != null) {
+      commonEventManager.subscribe(this.subscriber, (err, data) => {
+        if (err) {
+          console.log("提示：处理公共事件 err=" + JSON.stringify(err))
+          this.result = "订阅成功"
+        } else {
+          console.log("提示：处理公共事件 data=" + JSON.stringify(data))
+          this.result = `接收内容：event=${data.event},`
+          this.result += `code=${data.code},data=${data.data}`
+          this.result += "订阅成功"
+        }
+      })
+    } else {
+      promptAction.showToast({
+        message:"提示：请首先创建订阅者", duration: 3000
+      })
+    }
+  }
+
+  unsubscribe() {
+    // 取消订阅
+    if (this.subscriber != null) {
+      try {
+        commonEventManager.unsubscribe(this.subscriber, (err) => {
+          if (err) {
+            console.log("提示：取消订阅错误 err=" + JSON.stringify(err))
+          } else {
+            console.log("提示：已取消订阅")
+            this.result = "取消订阅成功"
+          }
+        })
+      } catch (err) {
+        console.info("unsubscribe failed " + JSON.stringify(err));
+      }
+    }
+  }
+
+  publish_inter() {
+    //指定的公共事件相关信息
+    let options: commonEventManager.CommonEventPublishData = {
+      code: 1, //公共事件的初始代码
+      data: "进程内发送的公共事件数据", //公共事件的初始数据
+      //可以设置更多相关信息
+    }
+    //发布带options参数的公共事件，订阅了some事件的才能接收到
+    try {
+      commonEventManager.publish("DGUT", options, (err) => {
+        if (err) {
+          console.log("提示：公共事件发布错误 err=" + JSON.stringify(err))
+        } else {
+          console.log("提示：公共事件发布成功")
+        }
+      })
+    } catch (err) {
+      console.error('publish failed, catch error' + JSON.stringify(err));
+    }
+  }
 
   aboutToAppear() {
+    this.createSubscriber()
+    this.timerId = setTimeout(() => {
+      this.publish_inter() // 发布公共事件
+    }, 100);
     this.onOrderCountChange();
+  }
+
+  aboutToDisappear(): void {
+    // 【重要】页面销毁时清除定时器，避免内存泄漏
+    if (this.timerId !== -1) {
+      clearTimeout(this.timerId);
+      this.timerId = -1;
+    }
   }
 
   onOrderCountChange() {
@@ -101,9 +206,8 @@ export struct Personal {
           .height($r('app.float.icon_person_size'))
           .borderRadius($r('app.float.vp_twenty_four'))
         Column() {
-
           Row() {
-            Text(''+this.userInfo.userName)
+            Text('' + this.userInfo.userName)
               .fontSize($r('app.float.micro_font_size'))
               .fontColor($r('app.color.eighty_alpha_white'))
               .backgroundColor($r("app.color.ten_alpha_black"))
@@ -141,17 +245,20 @@ export struct Personal {
       .width(StyleConstants.FULL_WIDTH)
 
       Row() {
-        this.AccountPoints($r('app.string.account_point'), $r('app.string.account_bonus'))
+        this.AccountPoints($r('app.string.account_point'),
+          $r('app.string.account_bonus'))
         Divider()
           .vertical(true)
           .color($r("app.color.sixty_alpha_white"))
           .height($r('app.float.vp_sixteen'))
-        this.AccountPoints($r('app.string.account_point'), $r('app.string.account_coupons'))
+        this.AccountPoints($r('app.string.account_point'),
+          $r('app.string.account_coupons'))
         Divider()
           .vertical(true)
           .color($r("app.color.sixty_alpha_white"))
           .height($r('app.float.vp_sixteen'))
-        this.AccountPoints($r('app.string.account_point'), $r('app.string.account_vouchers'))
+        this.AccountPoints($r('app.string.account_point'),
+          $r('app.string.account_vouchers'))
       }
       .justifyContent(FlexAlign.SpaceAround)
       .width(StyleConstants.FULL_WIDTH)
@@ -279,7 +386,6 @@ export struct Personal {
           Image($r('app.media.ic_setting'))
             .width($r('app.float.vp_twenty_four'))
             .height($r('app.float.vp_twenty_four'))
-
           Image($r('app.media.ic_scan'))
             .width($r('app.float.vp_twenty_four'))
             .height($r('app.float.vp_twenty_four'))
@@ -291,8 +397,11 @@ export struct Personal {
 
         Scroll() {
           Column() {
-            Text(this.userInfo.userId+':'+this.userInfo.userName+':'+this.userInfo.userGender+':'+this.userInfo.userEmail)
-              .fontSize($r('app.float.vp_sixteen'))
+            Text(this.result)
+              .fontSize(11).backgroundColor("#EEEEEE")
+
+            Text(this.userInfo.userId + ':' + this.userInfo.userName + ':' + this.userInfo.userGender + ':' + this.userInfo.userEmail
+            ).fontSize($r('app.float.vp_sixteen'))
               .fontColor(Color.White)
               .margin({ bottom: $r('app.float.vp_four') })
             this.Avatar()
@@ -301,9 +410,11 @@ export struct Personal {
             this.IconDock(activityButton)
             this.LiveTitle()
             LiveList({
-              count: this.currentBreakpoint === BreakpointConstants.BREAKPOINT_LG ? StyleConstants.DISPLAY_FOUR :
-                (this.currentBreakpoint === BreakpointConstants.BREAKPOINT_MD ?
-                StyleConstants.DISPLAY_THREE : StyleConstants.DISPLAY_TWO),
+              count: this.currentBreakpoint ===
+                BreakpointConstants.BREAKPOINT_LG ? StyleConstants.DISPLAY_FOUR :
+                (this.currentBreakpoint ===
+                  BreakpointConstants.BREAKPOINT_MD ?
+                  StyleConstants.DISPLAY_THREE : StyleConstants.DISPLAY_TWO),
               liveList: liveData
             })
           }
